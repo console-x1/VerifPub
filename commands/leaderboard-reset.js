@@ -1,5 +1,23 @@
 const { SlashCommandBuilder, PermissionsBitField, PermissionFlagsBits, TextDisplayBuilder, ContainerBuilder, SeparatorBuilder, SeparatorSpacingSize, MessageFlags } = require("discord.js");
-const db = require("../fonctions/database.js");
+const leaderboard = require("../fonctions/leaderboard.js");
+
+async function resetLeaderboard(guildId, channelId, reply) {
+    const targetGuildId = await leaderboard.resolveGuildId(guildId, channelId);
+    if (!targetGuildId) {
+        return reply({
+            content: "Ce salon de vérification est configuré pour plusieurs serveurs ; le leaderboard ne peut pas être déterminé."
+        });
+    }
+
+    await leaderboard.reset(targetGuildId);
+    const components = [
+        new ContainerBuilder().addTextDisplayComponents(
+            new TextDisplayBuilder().setContent("<a:verifyyellow:1454545148510732369>・Le leaderboard a bien été réinitialisé.")
+        )
+    ];
+
+    return reply({ components, flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+}
 
 module.exports = {
     name: "lb-reset",
@@ -10,27 +28,11 @@ module.exports = {
     botOwnerOnly: false,
 
     async execute(client, message, args) {
-        db.run(`UPDATE users SET lb = 0 WHERE guildId = ${message.guild.id}`);
-
-        const components = [
-            new ContainerBuilder().addTextDisplayComponents(
-                new TextDisplayBuilder().setContent("<a:verifyyellow:1454545148510732369>・Le leaderboard a bien été réinitialisé.")
-            )
-        ];
-
-        await message.reply({ components, flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+        await resetLeaderboard(message.guild.id, message.channel.id, payload => message.reply(payload));
     },
 
     async executeSlash(client, interaction) {
-        db.run(`UPDATE users SET lb = 0 WHERE guildId = ${interaction.guild.id}`);
-
-        const components = [
-            new ContainerBuilder().addTextDisplayComponents(
-                new TextDisplayBuilder().setContent("<a:verifyyellow:1454545148510732369>・Le leaderboard a bien été réinitialisé.")
-            )
-        ];
-
-        await interaction.reply({ components, flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+        await resetLeaderboard(interaction.guild.id, interaction.channelId, payload => interaction.reply(payload));
     },
 
     get data() {

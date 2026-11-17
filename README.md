@@ -27,6 +27,7 @@ Un bot Discord de vérification et de modération des publicités avec système 
 - Gestion dynamique du prefix
 
 ### 📊 Commandes Utilisateur
+- `/leaderboard` - Affiche les vérifications du serveur publicitaire ; depuis un salon de vérification, affiche celles du serveur associé à ce salon
 - `/ping` - Affiche le ping du bot
 - `/help` - Aide à la configuration
 - `/prefix` - Affiche le prefix du bot
@@ -40,7 +41,7 @@ Un bot Discord de vérification et de modération des publicités avec système 
 - `/config_auto-embed` - Configure l'auto-embed
 - `/sanction-list` - Affiche les sanctions d'un utilisateur
 - `/sanction-remove` - Retire une sanction
-- `/lb-reset` - Réinitialise le leaderboard
+- `/lb-reset` - Réinitialise le leaderboard du serveur associé au contexte (serveur ou salon de vérification)
 
 ## 📦 Installation
 

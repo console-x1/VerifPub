@@ -4,6 +4,7 @@ const loggE = require('../loggerE.js');
 const loggV = require('../loggerV.js');
 
 const db = require("../fonctions/database.js");
+const leaderboard = require("../fonctions/leaderboard.js");
 const pubs = require("../fonctions/pubsManager.js");
 
 module.exports = {
@@ -24,7 +25,7 @@ module.exports = {
             const messagePub = embed.description || null;
             const guildPublic = client.guilds.cache.get(guildId);
 
-            if (!userId || !channelId || !messageId || !messagePub || !guildPublic.id) return;
+            if (!userId || !guildId || !channelId || !messageId || !messagePub || !guildPublic?.id) return;
             if (userId === interaction.user.id) {
                 const components = []
                 components.push(
@@ -52,11 +53,14 @@ module.exports = {
                 sansDescRefus: { title: "・Pub sans description.", emoji: "<:X_:1454545141397327903>" }
             };
 
+            let verificationCompleted = false;
+
             // --- Boutons ---
             if (interaction.isButton()) {
                 if (interaction.customId === "valider") {
                     await interaction.message.delete().catch(() => { });
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, null, "valide");
+                    verificationCompleted = true;
                     const channelPub = client.channels.cache.get(channelId);
                     if (channelPub) {
                         channelPub.messages.fetch(messageId).then(msg => {
@@ -86,6 +90,7 @@ module.exports = {
                     await interaction.message.delete().catch(() => { });
                     await deleteMessageSafe(channelId, messageId);
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, null, "delete");
+                    verificationCompleted = true;
                 }
             }
 
@@ -96,6 +101,7 @@ module.exports = {
                     await interaction.message.delete().catch(() => { });
                     await deleteMessageSafe(channelId, messageId);
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, refusReasons[choice].title.replace('・', ''), "refus");
+                    verificationCompleted = true;
                 }
                 if (choice === "persoRefus") {
                     const prompt = await interaction.message.reply({ content: "<:X_:1454545141397327903>・Quelle raison voulez-vous mettre ?" });
@@ -109,20 +115,25 @@ module.exports = {
                     await interaction.message.delete().catch(() => { });
                     await deleteMessageSafe(channelId, messageId);
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, msgRefus, "refus");
+                    verificationCompleted = true;
                 }
                 if (choice === "valide") {
                     await interaction.message.delete().catch(() => { });
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, null, "valide");
+                    verificationCompleted = true;
                 }
                 if (choice === "delete") {
                     await interaction.message.delete().catch(() => { });
                     await deleteMessageSafe(channelId, messageId);
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, null, "delete");
+                    verificationCompleted = true;
                 }
             }
 
             // --- Leaderboard ---
-            db.run(`UPDATE users SET lb = lb + ? WHERE guildId = ? AND userId = ?`, [1, interaction.guild.id, interaction.user.id]);
+            if (verificationCompleted) {
+                await leaderboard.increment(guildId, interaction.user.id);
+            }
            
             // --- Logs function ---
             async function logsmsg(userID, pubeur, channelId, messageId, messagePub, refus, status) {
