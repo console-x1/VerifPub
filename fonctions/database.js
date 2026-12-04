@@ -45,6 +45,11 @@ const ready = new Promise((resolve, reject) => {
       PRIMARY KEY (guildId)
     )`);
 
+    db.run(`CREATE TABLE IF NOT EXISTS verifiedServers (
+      serverId TEXT PRIMARY KEY,
+      memberCount INTEGER NOT NULL
+    )`);
+
     db.run(`CREATE TABLE IF NOT EXISTS pubchannel (
       guildId TEXT,
       id TEXT,

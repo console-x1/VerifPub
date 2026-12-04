@@ -3,7 +3,7 @@ const db = require("../fonctions/database.js");
 
 module.exports = {
     name: "config_verif-channel",
-    description: "🛠️ configuration du salon de verification publicitaire.",
+    description: "🛠️ configuration du salon de verification des serveurs annoncés.",
     aliases: [],
     permissions: [PermissionsBitField.Flags.ManageChannels],
     guildOwnerOnly: false,
@@ -26,7 +26,7 @@ module.exports = {
 
             await message.reply({ components, flags: MessageFlags.IsComponentsV2, allowedMentions: { repliedUser: false } });
 
-            const helpVerifFR = 'Ici seront affichées les publicités des utilisateurs ainsi que des boutons pour accepter la publicité, avertir le membre et pour simplement la supprimer.\n<a:verifyyellow:1454545148510732369> -> Valider la publicité\n<:X_:1454545141397327903> -> Avertir le membre\n🗑️ -> Supprimer la publicité (cela n\'avertit pas le membre).\n\n<:warning:1454545145650479382> Les bots ne sont pas ignorés par le système et les publicités de moins de 30 caractères sont automatiquement supprimées. <:warning:1454545145650479382>';
+            const helpVerifFR = 'Ici seront affichées les publicités à vérifier avec des boutons pour les accepter, avertir le membre ou les supprimer.\n<a:verifyyellow:1454545148510732369> -> Valider le serveur annoncé\n<:X_:1454545141397327903> -> Avertir le membre\n🗑️ -> Supprimer la publicité (cela n\'avertit pas le membre).\n\nUne nouvelle vérification est demandée pour un serveur inconnu, puis uniquement si son nombre de membres a changé d\'au moins max(100, 10 % du nombre enregistré).\n<:warning:1454545145650479382> Les bots ne sont pas ignorés par le système et les publicités de moins de 30 caractères sont automatiquement supprimées. <:warning:1454545145650479382>';
 
             const verificationComponents = [
                 new TextDisplayBuilder().setContent('<a:moderator:1454546370928316571>Verification :'),
@@ -62,7 +62,7 @@ module.exports = {
 
             await interaction.reply({ components, flags: MessageFlags.IsComponentsV2 | 64, allowedMentions: { repliedUser: false } });
 
-            const helpVerifFR = 'Ici seront affichées les publicités des utilisateurs ainsi que des boutons pour accepter la publicité, avertir le membre et pour simplement la supprimer.\n<a:verifyyellow:1454545148510732369> -> Valider la publicité\n<:X_:1454545141397327903> -> Avertir le membre\n🗑️ -> Supprimer la publicité (cela n\'avertit pas le membre).\n\n<:warning:1454545145650479382> Les bots ne sont pas ignorés par le système et les publicités de moins de 30 caractères sont automatiquement supprimées. <:warning:1454545145650479382>';
+            const helpVerifFR = 'Ici seront affichées les publicités à vérifier avec des boutons pour les accepter, avertir le membre ou les supprimer.\n<a:verifyyellow:1454545148510732369> -> Valider le serveur annoncé\n<:X_:1454545141397327903> -> Avertir le membre\n🗑️ -> Supprimer la publicité (cela n\'avertit pas le membre).\n\nUne nouvelle vérification est demandée pour un serveur inconnu, puis uniquement si son nombre de membres a changé d\'au moins max(100, 10 % du nombre enregistré).\n<:warning:1454545145650479382> Les bots ne sont pas ignorés par le système et les publicités de moins de 30 caractères sont automatiquement supprimées. <:warning:1454545145650479382>';
 
             const verificationComponents = [
                 new TextDisplayBuilder().setContent('<a:moderator:1454546370928316571>Verification :'),

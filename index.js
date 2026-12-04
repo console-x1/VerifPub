@@ -118,7 +118,6 @@ const BACKUP_SERVER_URL = "http://node-1.consolex1.com:10000/v1/backups/upload";
 const CLIENT_TOKEN = "cb12be95ad560917390c49da6fc410b158fe932f18ed4bc9";
 
 function startCron() {
-	cron.schedule("0 */6 * * *", () => backupJson("pubs.json", "pubs"));
 	cron.schedule("5 */12 * * *", () => backupJson("anti-self.json", "anti-self"));
 	cron.schedule("11 1 */7 * *", () => backupJson("selfbot.json", "know-self"));
 	cron.schedule("22 2 */7 * *", () => backupJson("not-a-self.json", "not-a-self"));

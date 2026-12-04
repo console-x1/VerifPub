@@ -8,6 +8,7 @@ Un bot Discord de vérification et de modération des publicités avec système 
 
 ### ✅ Vérification des Publications
 - Vérification automatique des publicités soumises
+- Vérification des serveurs annoncés par ID et nombre de membres ; une nouvelle modération est demandée uniquement si le serveur est inconnu ou si son nombre de membres varie d'au moins `max(100, 10 % du nombre précédemment vérifié)`
 - Détection des selfbots
 - Système de validation/refus avec raisons personnalisées
 - Support des notifications en temps réel
@@ -95,7 +96,7 @@ VerifPub/
 ├── fonctions/             # Fonctions utilitaires
 │   ├── database.js        # Gestion de la base de données
 │   ├── antiSelfManager.js # Détection de selfbots
-│   └── pubsManager.js     # Gestion des publicités
+│   └── serverVerificationManager.js # Vérification des serveurs par nombre de membres
 ├── logs/                  # Fichiers de logs
 │   ├── ERROR.txt
 │   ├── TEXT.txt
@@ -122,9 +123,9 @@ Le bot utilise SQLite pour stocker :
 - Les utilisateurs et leurs stats
 - Les sanctions
 - Les salons configurés
-- Les publicateurs connus
+- Les serveurs vérifiés et leur nombre de membres de référence
 
-Les fichiers JSON (`pubs.json`, `selfbot.json`, `anti-self.json`) stockent également des données importantes.
+Les fichiers JSON (`selfbot.json`, `anti-self.json`) stockent également des données importantes.
 
 ## 🤝 Configuration des Permissions
 

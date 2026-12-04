@@ -4,8 +4,8 @@ var loggE = require('../loggerE.js');
 var loggV = require('../loggerV.js')
 
 const db = require("../fonctions/database.js");
-const pubs = require("../fonctions/pubsManager.js");
 const self = require("../fonctions/antiSelfManager.js")
+const serverVerifications = require("../fonctions/serverVerificationManager.js");
 
 module.exports = {
     name: 'messageCreate',
@@ -50,11 +50,6 @@ module.exports = {
             return
         }
 
-        pubs.createPub(message.content);
-        pubs.addUserToPub(message.content, message.author.id);
-        pubs.addChannelToUser(message.content, message.author.id, message.channel.id);
-        const { value: selfverif, score: scoreVerif } = pubs.getSelfVerif(message.content, message.author.id, message.channel.id);
-
         await self.initChannel(message.channel)
         
         const know = self.know(message.author.id)
@@ -64,11 +59,6 @@ module.exports = {
 
         let selfbotSuspect = !message.author.bot && self.detectSelfbotFromJson(message.author.id, message.channel.id, hash)
         if (knowNotSelf) selfbotSuspect = false
-        if (know && scoreVerif < 1) return message.delete();
-
-        if (selfverif && scoreVerif > 1 && !selfbotSuspect) return message.react('👌');
-        if (selfverif && scoreVerif < 1 && !selfbotSuspect) return message.delete();
-
         if (selfbotSuspect) message.react('<a:redalert:1262160513689714688>')
 
         loggV(`[ PUB ] ${message.guild.name} / ${message.guild.id} | Publicité envoyée par ${message.author.id} / ${message.author.tag}#${message.author.discriminator} dans ${message.channel.name}`)
@@ -109,6 +99,27 @@ module.exports = {
                 if (invitesList.some(inv => inv.url === url)) continue;
                 invitesList.push({ code, url, guild, approx, valid });
             }
+        }
+
+        const serversToVerify = new Map();
+        for (const invite of invitesList) {
+            const serverId = invite.guild.id;
+            const memberCount = Number(invite.approx.members);
+            if (!invite.valid || !serverId || !Number.isSafeInteger(memberCount) || memberCount < 0) continue;
+
+            if (await serverVerifications.needsVerification(serverId, memberCount)) {
+                serversToVerify.set(serverId, memberCount);
+            }
+        }
+
+        const hasUntrackableInvite = invitesList.some(invite =>
+            !invite.valid ||
+            !invite.guild.id ||
+            !Number.isSafeInteger(Number(invite.approx.members)) ||
+            Number(invite.approx.members) < 0
+        );
+        if (invitesList.length > 0 && serversToVerify.size === 0 && !hasUntrackableInvite && !selfbotSuspect && !know) {
+            return message.react('<a:validate:1454545158388322334>');
         }
 
         //Si il y a un salon de vérification
@@ -173,6 +184,21 @@ module.exports = {
         verifembed.addFields({ name: 'Invitation(s) trouvée(s) :', value: replyText || "Aucune invitation trouvée", inline: replyText ? false : true });
 
         const invitesCodes = invitesList?.map(inv => inv.url).join("\n");
+
+        const serverDataFields = [];
+        let serverDataValue = "";
+        for (const [serverId, memberCount] of serversToVerify) {
+            const line = `${serverId}:${memberCount}\n`;
+            if (serverDataValue.length + line.length > 1024) {
+                serverDataFields.push(serverDataValue.trimEnd());
+                serverDataValue = "";
+            }
+            serverDataValue += line;
+        }
+        if (serverDataValue) serverDataFields.push(serverDataValue.trimEnd());
+        for (const value of serverDataFields) {
+            verifembed.addFields({ name: "Serveurs à enregistrer (ID:membres)", value, inline: false });
+        }
 
         channelVerif.send({ content: invitesCodes ?? "Aucune invitation trouvée", embeds: [verifembed], components: [buttonVerif, buttonLien], allowedMentions: { parse: [] } }).catch(() => { });
         if (!selfbotSuspect) message.react('⌛')

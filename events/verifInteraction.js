@@ -5,7 +5,7 @@ const loggV = require('../loggerV.js');
 
 const db = require("../fonctions/database.js");
 const leaderboard = require("../fonctions/leaderboard.js");
-const pubs = require("../fonctions/pubsManager.js");
+const serverVerifications = require("../fonctions/serverVerificationManager.js");
 
 module.exports = {
     name: 'interactionCreate',
@@ -24,6 +24,14 @@ module.exports = {
             const messageId = (embed.fields[2].value.match(/\d{17,19}/g) || [null])[0];
             const messagePub = embed.description || null;
             const guildPublic = client.guilds.cache.get(guildId);
+            const serversToSave = embed.fields
+                .filter(field => field.name === "Serveurs à enregistrer (ID:membres)")
+                .flatMap(field => field.value.split("\n"))
+                .map(line => {
+                    const match = line.match(/^(\d{17,20}):(\d+)$/);
+                    return match ? { serverId: match[1], memberCount: Number(match[2]) } : null;
+                })
+                .filter(server => server && Number.isSafeInteger(server.memberCount));
 
             if (!userId || !guildId || !channelId || !messageId || !messagePub || !guildPublic?.id) return;
             if (userId === interaction.user.id) {
@@ -54,6 +62,7 @@ module.exports = {
             };
 
             let verificationCompleted = false;
+            let verificationAccepted = false;
 
             // --- Boutons ---
             if (interaction.isButton()) {
@@ -61,6 +70,7 @@ module.exports = {
                     await interaction.message.delete().catch(() => { });
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, null, "valide");
                     verificationCompleted = true;
+                    verificationAccepted = true;
                     const channelPub = client.channels.cache.get(channelId);
                     if (channelPub) {
                         channelPub.messages.fetch(messageId).then(msg => {
@@ -121,6 +131,7 @@ module.exports = {
                     await interaction.message.delete().catch(() => { });
                     logsmsg(userId, pubeur, channelId, messageId, messagePub, null, "valide");
                     verificationCompleted = true;
+                    verificationAccepted = true;
                 }
                 if (choice === "delete") {
                     await interaction.message.delete().catch(() => { });
@@ -132,6 +143,9 @@ module.exports = {
 
             // --- Leaderboard ---
             if (verificationCompleted) {
+                if (verificationAccepted && serversToSave.length > 0) {
+                    await serverVerifications.saveVerifiedServers(serversToSave);
+                }
                 await leaderboard.increment(guildId, interaction.user.id);
             }
            
@@ -180,11 +194,6 @@ module.exports = {
                         }
                     }
                 }
-
-                let score = 1
-                if (status == "refus") score = -4
-                else if (status == "delete") score = -2
-                pubs.incrementScore(messagePub, userId, channelId, score);
 
                 const guildData = await new Promise((resolve, reject) => {
                     db.get(`SELECT * FROM guilds WHERE guildId = ?`, [guildPublic.id], (err, row) => {
